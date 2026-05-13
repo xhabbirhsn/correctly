@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Correctly</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div>Correctly</div>
+      <button id="closeBtn" title="Close">×</button>
+    </div>
+
+    <div id="error" class="error" style="display:none;"></div>
+
+    <div id="working" class="working" style="display:none;">
+      Correcting…
+    </div>
+
+    <div class="panes">
+      <div>
+        <label>Original</label>
+        <textarea id="original" readonly></textarea>
+      </div>
+      <div>
+        <label>Corrected</label>
+        <textarea id="corrected"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="replaceBtn">Replace Selection</button>
+      <button id="copyBtn">Copy Only</button>
+      <button id="cancelBtn" class="ghost">Cancel</button>
+    </div>
+
+    <div class="hint">Tip: Select text anywhere and press <b>Alt+G</b>.</div>
+  </div>
+
+  <script>
+    const originalEl = document.getElementById("original");
+    const correctedEl = document.getElementById("corrected");
+    const workingEl = document.getElementById("working");
+    const errorEl = document.getElementById("error");
+
+    let prevClipboard = "";
+
+    window.bridge.onWorking(({ original }) => {
+      errorEl.style.display = "none";
+      workingEl.style.display = "block";
+      originalEl.value = original || "";
+      correctedEl.value = "";
+    });
+
+    window.bridge.onResult(({ original, corrected, prevClipboard: prev }) => {
+      prevClipboard = prev || "";
+      workingEl.style.display = "none";
+      errorEl.style.display = "none";
+      originalEl.value = original || "";
+      correctedEl.value = corrected || "";
+    });
+
+    window.bridge.onShow(({ original, corrected, error }) => {
+      if (error) {
+        errorEl.textContent = error;
+        errorEl.style.display = "block";
+      } else {
+        errorEl.style.display = "none";
+      }
+      workingEl.style.display = "none";
+      originalEl.value = original || "";
+      correctedEl.value = corrected || "";
+    });
+
+    document.getElementById("replaceBtn").addEventListener("click", () => {
+      window.bridge.acceptReplace({
+        corrected: correctedEl.value,
+        prevClipboard
+      });
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      window.bridge.copyOnly({ corrected: correctedEl.value });
+    });
+
+    document.getElementById("cancelBtn").addEventListener("click", () => {
+      window.bridge.cancel();
+    });
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      window.bridge.cancel();
+    });
+  </script>
+</body>
+</html>

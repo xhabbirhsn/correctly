@@ -1,0 +1,55 @@
+{
+  "name": "correctly",
+  "version": "1.0.0",
+  "description": "Correctly - System-wide grammar correction for Windows using Electron + Perplexity AI",
+  "author": "Correctly Team",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron main.js",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.correctly.app",
+    "productName": "Correctly",
+    "artifactName": "Correctly-Installer.${ext}",
+    "icon": "correctly-icon.png",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "publisherName": "Correctly",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Correctly"
+    },
+    "files": [
+      "**/*",
+      "!**/*.map",
+      "!dist/**/*",
+      "!node_modules/.cache/**/*",
+      ".env"
+    ]
+  }
+}
